@@ -13,6 +13,6 @@ get {
 tests {
   test("status 200", () => expect(res.getStatus()).to.equal(200));
   test("mesma quantidade", () => {
-    expect(res.getBody().length).to.equal(Number(bru.getEnvVar("eventos_s1")));
+    expect(res.getBody().length).to.equal(Number(bru.getVar("eventos_s1") ?? bru.getEnvVar("eventos_s1")));
   });
 }

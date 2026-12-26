@@ -14,9 +14,9 @@ script:pre-request {
   const aprovar = (sessao, id) =>
     bru.sendRequest({
       method: "POST",
-      url: `${bru.getEnvVar("base")}/sessoes/${bru.getEnvVar(sessao)}/confirmacoes`,
+      url: `${bru.getEnvVar("base")}/sessoes/${bru.getVar(sessao)}/confirmacoes`,
       headers: { "Content-Type": "application/json" },
-      data: { id: bru.getEnvVar(id), confirmado: true },
+      data: { id: bru.getVar(id), confirmado: true },
     });
   const respostas = await Promise.all([aprovar("s3", "conf_s3"), aprovar("s4", "conf_s4")]);
   bru.setVar("status_disputa", respostas.map((r) => r.status).join(","));

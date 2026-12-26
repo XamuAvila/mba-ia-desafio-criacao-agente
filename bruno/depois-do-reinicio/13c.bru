@@ -13,6 +13,6 @@ get {
 tests {
   test("status 200", () => expect(res.getStatus()).to.equal(200));
   test("mais eventos", () => {
-    expect(res.getBody().length).to.be.above(Number(bru.getEnvVar("eventos_s1")));
+    expect(res.getBody().length).to.be.above(Number(bru.getVar("eventos_s1") ?? bru.getEnvVar("eventos_s1")));
   });
 }

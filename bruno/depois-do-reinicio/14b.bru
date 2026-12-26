@@ -15,7 +15,7 @@ body:json {
 }
 
 script:post-response {
-  bru.setEnvVar("s4", res.getBody().session_id);
+  bru.setVar("s4", res.getBody().session_id);
 }
 
 tests {

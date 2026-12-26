@@ -26,7 +26,7 @@ subir_api() {
         exit 1
     fi
     tmux new-session -d -s "$sessao_tmux" \
-        "AURORA_VAR='${AURORA_VAR:-}' $subir 2>&1 | tee -a '$log'"
+        "AURORA_VAR='${AURORA_VAR:-}' $subir 2>&1 | tee -i -a '$log'"
     for _ in $(seq 60); do
         tmux has-session -t "$sessao_tmux" 2>/dev/null || break
         api_no_ar && return

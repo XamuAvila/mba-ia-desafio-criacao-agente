@@ -15,7 +15,7 @@ body:json {
 }
 
 script:post-response {
-  bru.setEnvVar("conf_salao", res.getBody().confirmacoes_pendentes[0]?.id ?? "nenhuma");
+  bru.setVar("conf_salao", res.getBody().confirmacoes_pendentes[0]?.id ?? "nenhuma");
 }
 
 tests {

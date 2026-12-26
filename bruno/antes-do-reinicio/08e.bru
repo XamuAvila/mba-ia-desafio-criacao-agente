@@ -11,7 +11,7 @@ get {
 }
 
 script:post-response {
-  bru.setEnvVar("reservas_101", JSON.stringify(res.getBody()));
+  bru.setVar("reservas_101", JSON.stringify(res.getBody()));
 }
 
 tests {
