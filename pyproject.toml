@@ -1,0 +1,75 @@
+[project]
+name = "aurora"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.168.5",
+    "google-adk==2.17.1",
+    "python-dotenv>=1.2.5",
+    "uvicorn>=0.58.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "import-linter>=2.18",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[build-system]
+requires = ["uv_build>=0.14,<0.15"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+# Os trechos do README são cópias literais do código.
+extend-exclude = ["*.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "TID", "ASYNC"]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"google.adk.sessions.InMemorySessionService".msg = "A sessão precisa sobreviver ao reinício."
+"google.adk.sessions.in_memory_session_service".msg = "A sessão precisa sobreviver ao reinício."
+"google.adk.runners.InMemoryRunner".msg = "A sessão precisa sobreviver ao reinício."
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.importlinter]
+root_package = "aurora"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Camadas: api > agents > tools > repositories > config"
+type = "layers"
+layers = [
+    "aurora.api",
+    "aurora.agents",
+    "aurora.tools",
+    "aurora.repositories",
+    "aurora.config",
+]
+
+[[tool.importlinter.contracts]]
+name = "O agente principal não importa o regulamento"
+type = "forbidden"
+source_modules = ["aurora.agents.recepcao"]
+forbidden_modules = [
+    "aurora.agents.regulamento",
+    "aurora.tools.regulamento",
+    "aurora.repositories.regulamento",
+]
+
+[[tool.importlinter.contracts]]
+name = "Só os repositórios falam com o banco"
+type = "forbidden"
+source_modules = ["aurora.api", "aurora.agents", "aurora.tools"]
+forbidden_modules = ["sqlite3"]
+allow_indirect_imports = true
