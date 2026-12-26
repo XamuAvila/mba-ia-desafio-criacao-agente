@@ -89,3 +89,24 @@ def test_visitante_negado_nao_e_liberado(api):
     (pendente,) = corpo["confirmacoes_pendentes"]
     sessao.confirmar(pendente["id"], False)
     assert visitantes(api, "101") == []
+
+
+@pytest.mark.parametrize("ordem", [(0, 1), (1, 0)])
+def test_duas_chamadas_no_mesmo_turno(api, modelo, ordem):
+    sessao = Sessao(api)
+    modelo.roteiro = [
+        chamar("transfer_to_agent", agent_name="reservas"),
+        [
+            chamar("reservar_area", area="salao-de-festas", data="2030-04-20"),
+            chamar("reservar_area", area="churrasqueira", data="2030-04-20"),
+        ],
+    ]
+    pedidas = sessao.enviar("salão e churrasqueira dia 2030-04-20")["confirmacoes_pendentes"]
+    primeira, segunda = (pedidas[i] for i in ordem)
+    restantes = sessao.confirmar(primeira["id"])["confirmacoes_pendentes"]
+    assert [pendente["id"] for pendente in restantes] == [segunda["id"]]
+    assert [r["area"] for r in reservas(api, "101") if r["data"] == "2030-04-20"] == [
+        primeira["detalhes"]["area"]
+    ]
+    assert sessao.confirmar(segunda["id"])["confirmacoes_pendentes"] == []
+    assert len([r for r in reservas(api, "101") if r["data"] == "2030-04-20"]) == 2

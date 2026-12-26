@@ -97,7 +97,7 @@ class ModeloFalso(BaseLlm):
     """Sem roteiro, decide pelas regras acima; com roteiro, devolve os passos na ordem."""
 
     model: str = "modelo-falso"
-    roteiro: list[types.Part] = []
+    roteiro: list[types.Part | list[types.Part]] = []
     pedidos: list[LlmRequest] = []
 
     async def generate_content_async(
@@ -106,4 +106,5 @@ class ModeloFalso(BaseLlm):
         self.pedidos.append(llm_request)
         exigir_historico_valido(llm_request)
         parte = self.roteiro.pop(0) if self.roteiro else decidir(llm_request)
-        yield LlmResponse(content=types.Content(role="model", parts=[parte]))
+        partes = parte if isinstance(parte, list) else [parte]
+        yield LlmResponse(content=types.Content(role="model", parts=partes))
