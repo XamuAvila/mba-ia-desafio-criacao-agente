@@ -1,0 +1,15 @@
+# Assistente do Residencial Aurora
+
+> API em FastAPI e Google ADK para reservas, visitantes e dúvidas de regulamento, com as regras
+> críticas garantidas em código.
+
+## Documentos
+
+- [README](README.md): arquitetura, garantias e como rodar
+- [ADR-001](docs/adrs/ADR-001-estrutura-de-pastas.md): estrutura de pastas e camadas
+- [ADR-002](docs/adrs/ADR-002-verificacoes-deterministicas.md): o que é verificado por máquina
+
+## Verificação
+
+- [check](scripts/check.sh): lint, contratos, testes e fluxo do avaliador com dublê
+- [coleção Bruno](bruno/): passos 1 a 14 do avaliador
