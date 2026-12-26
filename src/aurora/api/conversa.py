@@ -57,6 +57,19 @@ class Conversa:
         async with self._travas[session_id]:
             return await self._executar(session_id, types.Part(text=texto))
 
+    async def confirmar(self, session_id: str, id_: str, confirmado: bool) -> dict | None:
+        """None quando não há confirmação pendente com esse id nesta sessão."""
+        async with self._travas[session_id]:
+            sessao = await self.obter(session_id)
+            if id_ not in {pendente["id"] for pendente in pendentes(sessao.events)}:
+                return None
+            resposta = types.FunctionResponse(
+                id=id_,
+                name=REQUEST_CONFIRMATION_FUNCTION_CALL_NAME,
+                response={"confirmed": confirmado},
+            )
+            return await self._executar(session_id, types.Part(function_response=resposta))
+
     async def _executar(self, session_id: str, parte: types.Part) -> dict:
         textos = []
         async for evento in self.runner.run_async(

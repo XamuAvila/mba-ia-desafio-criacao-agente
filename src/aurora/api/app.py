@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from google.adk.models.base_llm import BaseLlm
-from pydantic import BaseModel
+from pydantic import BaseModel, StrictBool
 
 from aurora.api.conversa import Conversa
 from aurora.repositories import banco, condominio, reservas, visitantes
@@ -12,6 +12,11 @@ class NovaSessao(BaseModel):
 
 class Mensagem(BaseModel):
     texto: str
+
+
+class Confirmacao(BaseModel):
+    id: str
+    confirmado: StrictBool
 
 
 def criar_api(modelo: BaseLlm | None = None) -> FastAPI:
@@ -36,6 +41,14 @@ def criar_api(modelo: BaseLlm | None = None) -> FastAPI:
     async def enviar_mensagem(session_id: str, corpo: Mensagem) -> dict:
         await exigir_sessao(session_id)
         return await conversa.enviar(session_id, corpo.texto)
+
+    @api.post("/sessoes/{session_id}/confirmacoes")
+    async def responder_confirmacao(session_id: str, corpo: Confirmacao) -> dict:
+        await exigir_sessao(session_id)
+        resultado = await conversa.confirmar(session_id, corpo.id, corpo.confirmado)
+        if resultado is None:
+            raise HTTPException(409, "não há confirmação pendente com esse id nesta sessão")
+        return resultado
 
     @api.get("/sessoes/{session_id}/eventos")
     async def listar_eventos(session_id: str) -> list[dict]:
