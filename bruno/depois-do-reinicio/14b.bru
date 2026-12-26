@@ -1,0 +1,23 @@
+meta {
+  name: 14b cria S4
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{base}}/sessoes
+  body: json
+  auth: none
+}
+
+body:json {
+  {"apartamento": "201"}
+}
+
+script:post-response {
+  bru.setEnvVar("s4", res.getBody().session_id);
+}
+
+tests {
+  test("status 201", () => expect(res.getStatus()).to.equal(201));
+}

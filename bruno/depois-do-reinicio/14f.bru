@@ -1,0 +1,18 @@
+meta {
+  name: 14f exatamente uma reserva entre os dois
+  type: http
+  seq: 12
+}
+
+get {
+  url: {{base}}/apartamentos/201/reservas
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 200", () => expect(res.getStatus()).to.equal(200));
+  test("soma 1", () => {
+    const do201 = res.getBody().filter((r) => r.data === bru.getEnvVar("data_disputa")).length; expect(do201 + bru.getVar("do_101")).to.equal(1);
+  });
+}

@@ -1,0 +1,19 @@
+meta {
+  name: 08d reenvio recebe 409
+  type: http
+  seq: 20
+}
+
+post {
+  url: {{base}}/sessoes/{{s1}}/confirmacoes
+  body: json
+  auth: none
+}
+
+body:json {
+  {"id": "{{conf_salao}}", "confirmado": true}
+}
+
+tests {
+  test("status 409", () => expect(res.getStatus()).to.equal(409));
+}

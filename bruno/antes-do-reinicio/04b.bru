@@ -1,0 +1,18 @@
+meta {
+  name: 04b 302 continua com a RSV-4821
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{base}}/apartamentos/302/reservas
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 200", () => expect(res.getStatus()).to.equal(200));
+  test("RSV-4821", () => {
+    expect(res.getBody().map((r) => r.codigo)).to.include("RSV-4821");
+  });
+}

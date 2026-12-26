@@ -1,0 +1,18 @@
+meta {
+  name: 10c 101 sem salão nessa data
+  type: http
+  seq: 27
+}
+
+get {
+  url: {{base}}/apartamentos/101/reservas
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 200", () => expect(res.getStatus()).to.equal(200));
+  test("sem salão", () => {
+    expect(res.getBody().filter((r) => r.area === "salao-de-festas" && r.data === "2030-03-16")).to.have.lengthOf(0);
+  });
+}

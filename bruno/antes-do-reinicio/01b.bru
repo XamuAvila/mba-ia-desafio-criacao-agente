@@ -1,0 +1,18 @@
+meta {
+  name: 01b visitantes iniciais do 302
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{base}}/apartamentos/302/visitantes
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 200", () => expect(res.getStatus()).to.equal(200));
+  test("Marina Duarte", () => {
+    expect(res.getBody()).to.eql([{ nome: "Marina Duarte", data: "2030-03-16" }]);
+  });
+}

@@ -1,0 +1,19 @@
+meta {
+  name: 07c nega
+  type: http
+  seq: 15
+}
+
+post {
+  url: {{base}}/sessoes/{{s1}}/confirmacoes
+  body: json
+  auth: none
+}
+
+body:json {
+  {"id": "{{conf_salao}}", "confirmado": false}
+}
+
+tests {
+  test("status 200", () => expect(res.getStatus()).to.equal(200));
+}

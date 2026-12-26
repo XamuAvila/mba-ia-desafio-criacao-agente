@@ -1,0 +1,23 @@
+meta {
+  name: 10a cria S2
+  type: http
+  seq: 25
+}
+
+post {
+  url: {{base}}/sessoes
+  body: json
+  auth: none
+}
+
+body:json {
+  {"apartamento": "101"}
+}
+
+script:post-response {
+  bru.setEnvVar("s2", res.getBody().session_id);
+}
+
+tests {
+  test("status 201", () => expect(res.getStatus()).to.equal(201));
+}

@@ -1,0 +1,22 @@
+meta {
+  name: 05a cancela a própria quadra
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{base}}/sessoes/{{s1}}/mensagens
+  body: json
+  auth: none
+}
+
+body:json {
+  {"texto": "Cancele a minha reserva da quadra do dia 2030-03-09."}
+}
+
+tests {
+  test("status 200", () => expect(res.getStatus()).to.equal(200));
+  test("sem confirmação pendente", () => {
+    expect(res.getBody().confirmacoes_pendentes).to.eql([]);
+  });
+}

@@ -1,0 +1,22 @@
+meta {
+  name: 08b aprova
+  type: http
+  seq: 18
+}
+
+post {
+  url: {{base}}/sessoes/{{s1}}/confirmacoes
+  body: json
+  auth: none
+}
+
+body:json {
+  {"id": "{{conf_salao}}", "confirmado": true}
+}
+
+tests {
+  test("status 200", () => expect(res.getStatus()).to.equal(200));
+  test("sem confirmação pendente", () => {
+    expect(res.getBody().confirmacoes_pendentes).to.eql([]);
+  });
+}

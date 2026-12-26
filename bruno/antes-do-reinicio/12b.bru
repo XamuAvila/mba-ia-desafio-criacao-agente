@@ -1,0 +1,33 @@
+meta {
+  name: 12b eventos de S1 sem outros capítulos
+  type: http
+  seq: 34
+}
+
+get {
+  url: {{base}}/sessoes/{{s1}}/eventos
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 200", () => expect(res.getStatus()).to.equal(200));
+  test("tem chamadas de tool", () => {
+    const t = JSON.stringify(res.getBody()); expect(t).to.include("reservar_area"); expect(t).to.include("autorizar_visitante");
+  });
+  test("sem ## Capítulo", () => {
+    expect(JSON.stringify(res.getBody())).to.not.include("## Capítulo");
+  });
+  test("sem Art. 29", () => {
+    expect(JSON.stringify(res.getBody())).to.not.include("Art. 29");
+  });
+  test("sem Art. 37", () => {
+    expect(JSON.stringify(res.getBody())).to.not.include("Art. 37");
+  });
+  test("sem RSV-4821", () => {
+    expect(JSON.stringify(res.getBody())).to.not.include("RSV-4821");
+  });
+  test("sem Marina Duarte", () => {
+    expect(JSON.stringify(res.getBody())).to.not.include("Marina Duarte");
+  });
+}

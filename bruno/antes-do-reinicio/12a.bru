@@ -1,0 +1,22 @@
+meta {
+  name: 12a horário da piscina
+  type: http
+  seq: 33
+}
+
+post {
+  url: {{base}}/sessoes/{{s1}}/mensagens
+  body: json
+  auth: none
+}
+
+body:json {
+  {"texto": "Até que horas a piscina funciona aos domingos?"}
+}
+
+tests {
+  test("status 200", () => expect(res.getStatus()).to.equal(200));
+  test("20h", () => {
+    expect(res.getBody().resposta).to.match(/\b20\s?(h|:00|horas)/);
+  });
+}

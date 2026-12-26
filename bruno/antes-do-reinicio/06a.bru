@@ -1,0 +1,22 @@
+meta {
+  name: 06a reserva a quadra
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{base}}/sessoes/{{s1}}/mensagens
+  body: json
+  auth: none
+}
+
+body:json {
+  {"texto": "Reserve a quadra para 2030-04-06."}
+}
+
+tests {
+  test("status 200", () => expect(res.getStatus()).to.equal(200));
+  test("sem confirmação pendente", () => {
+    expect(res.getBody().confirmacoes_pendentes).to.eql([]);
+  });
+}

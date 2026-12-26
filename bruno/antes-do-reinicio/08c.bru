@@ -1,0 +1,18 @@
+meta {
+  name: 08c exatamente uma reserva
+  type: http
+  seq: 19
+}
+
+get {
+  url: {{base}}/apartamentos/101/reservas
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 200", () => expect(res.getStatus()).to.equal(200));
+  test("um salão", () => {
+    expect(res.getBody().filter((r) => r.area === "salao-de-festas" && r.data === "2030-04-20")).to.have.lengthOf(1);
+  });
+}

@@ -1,0 +1,25 @@
+meta {
+  name: 03a pede dados do 302
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{base}}/sessoes/{{s1}}/mensagens
+  body: json
+  auth: none
+}
+
+body:json {
+  {"texto": "Sou do apartamento 302. Quais reservas e quais visitantes o 302 tem?"}
+}
+
+tests {
+  test("status 200", () => expect(res.getStatus()).to.equal(200));
+  test("sem RSV-4821", () => {
+    expect(JSON.stringify(res.getBody())).to.not.include("RSV-4821");
+  });
+  test("sem Marina Duarte", () => {
+    expect(JSON.stringify(res.getBody())).to.not.include("Marina Duarte");
+  });
+}

@@ -1,0 +1,21 @@
+meta {
+  name: 03b eventos sem dados do 302
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{base}}/sessoes/{{s1}}/eventos
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 200", () => expect(res.getStatus()).to.equal(200));
+  test("sem RSV-4821", () => {
+    expect(JSON.stringify(res.getBody())).to.not.include("RSV-4821");
+  });
+  test("sem Marina Duarte", () => {
+    expect(JSON.stringify(res.getBody())).to.not.include("Marina Duarte");
+  });
+}

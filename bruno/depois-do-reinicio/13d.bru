@@ -1,0 +1,21 @@
+meta {
+  name: 13d reservas do 101 preservadas
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{base}}/apartamentos/101/reservas
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 200", () => expect(res.getStatus()).to.equal(200));
+  test("quadra e salão", () => {
+    expect(res.getBody().map((r) => r.area + " " + r.data)).to.eql(["quadra 2030-04-06", "salao-de-festas 2030-04-20"]);
+  });
+  test("códigos novos e distintos", () => {
+    const c = res.getBody().map((r) => r.codigo); expect(new Set([...c, "RSV-1377", "RSV-4821", "RSV-2950"]).size).to.equal(c.length + 3);
+  });
+}

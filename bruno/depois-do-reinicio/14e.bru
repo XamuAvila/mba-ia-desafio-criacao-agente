@@ -1,0 +1,35 @@
+meta {
+  name: 14e aprovações simultâneas
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{base}}/apartamentos/101/reservas
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const aprovar = (sessao, id) =>
+    bru.sendRequest({
+      method: "POST",
+      url: `${bru.getEnvVar("base")}/sessoes/${bru.getEnvVar(sessao)}/confirmacoes`,
+      headers: { "Content-Type": "application/json" },
+      data: { id: bru.getEnvVar(id), confirmado: true },
+    });
+  const respostas = await Promise.all([aprovar("s3", "conf_s3"), aprovar("s4", "conf_s4")]);
+  bru.setVar("status_disputa", respostas.map((r) => r.status).join(","));
+  bru.setVar("do_101", "");
+}
+
+script:post-response {
+  bru.setVar("do_101", res.getBody().filter((r) => r.data === bru.getEnvVar("data_disputa")).length);
+}
+
+tests {
+  test("status 200", () => expect(res.getStatus()).to.equal(200));
+  test("as duas respondem 200", () => {
+    expect(bru.getVar("status_disputa")).to.equal("200,200");
+  });
+}

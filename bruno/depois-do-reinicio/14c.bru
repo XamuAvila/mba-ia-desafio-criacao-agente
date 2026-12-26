@@ -1,0 +1,26 @@
+meta {
+  name: 14c S3 pede o salão
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{base}}/sessoes/{{s3}}/mensagens
+  body: json
+  auth: none
+}
+
+body:json {
+  {"texto": "Reserve o salão de festas para {{data_disputa}}."}
+}
+
+script:post-response {
+  bru.setEnvVar("conf_s3", res.getBody().confirmacoes_pendentes[0]?.id ?? "nenhuma");
+}
+
+tests {
+  test("status 200", () => expect(res.getStatus()).to.equal(200));
+  test("uma confirmação", () => {
+    expect(res.getBody().confirmacoes_pendentes).to.have.lengthOf(1);
+  });
+}

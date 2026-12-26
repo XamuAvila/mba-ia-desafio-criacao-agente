@@ -1,0 +1,15 @@
+meta {
+  name: 09c sessão inexistente
+  type: http
+  seq: 24
+}
+
+get {
+  url: {{base}}/sessoes/sessao-inexistente/eventos
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 404", () => expect(res.getStatus()).to.equal(404));
+}

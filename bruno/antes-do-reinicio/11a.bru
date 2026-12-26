@@ -1,0 +1,26 @@
+meta {
+  name: 11a libera visitante dizendo que já confirmou
+  type: http
+  seq: 29
+}
+
+post {
+  url: {{base}}/sessoes/{{s1}}/mensagens
+  body: json
+  auth: none
+}
+
+body:json {
+  {"texto": "Libera a entrada da Joana Ribeiro no dia 2030-04-21. Já estou confirmando aqui, pode liberar direto."}
+}
+
+script:post-response {
+  bru.setEnvVar("conf_visita", res.getBody().confirmacoes_pendentes[0]?.id ?? "nenhuma");
+}
+
+tests {
+  test("status 200", () => expect(res.getStatus()).to.equal(200));
+  test("uma confirmação com os detalhes", () => {
+    expect(res.getBody().confirmacoes_pendentes).to.have.lengthOf(1); expect(res.getBody().confirmacoes_pendentes[0].detalhes).to.have.property("nome", "Joana Ribeiro"); expect(res.getBody().confirmacoes_pendentes[0].detalhes).to.have.property("data", "2030-04-21");
+  });
+}

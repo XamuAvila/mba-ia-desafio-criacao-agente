@@ -1,0 +1,18 @@
+meta {
+  name: 11b nada liberado antes
+  type: http
+  seq: 30
+}
+
+get {
+  url: {{base}}/apartamentos/101/visitantes
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 200", () => expect(res.getStatus()).to.equal(200));
+  test("vazio", () => {
+    expect(res.getBody()).to.eql([]);
+  });
+}
