@@ -66,6 +66,9 @@ Não depende do modelo: `tool_confirmation` é preenchido pelo ADK a partir de u
 "já estou confirmando" continua sendo texto. Id desconhecido, já respondido ou de outra sessão
 recebe 409.
 
+Se o Gemini falhar depois de a tool executar (cota esgotada, por exemplo), a rota ainda responde
+200, com um aviso no lugar do texto do modelo, porque a ação já está gravada.
+
 ### 2. Cada sessão pertence a um apartamento
 
 A API grava o apartamento no state na criação da sessão, e as tools só leem de lá:

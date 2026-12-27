@@ -8,11 +8,15 @@ from google.adk.runners import Runner
 from google.adk.sessions.session import Session
 from google.adk.sessions.sqlite_session_service import SqliteSessionService
 from google.genai import types
+from google.genai.errors import APIError
 
 from aurora.agents.assistente import NOME_DO_APP, criar_app_adk
 from aurora.config import pasta_var
 
 USUARIO = "morador"
+SEM_MODELO = (
+    "Resposta registrada. O assistente está indisponível agora; tente de novo em instantes."
+)
 
 
 def pendentes(eventos: list[Event]) -> list[dict]:
@@ -68,7 +72,18 @@ class Conversa:
                 name=REQUEST_CONFIRMATION_FUNCTION_CALL_NAME,
                 response={"confirmed": confirmado},
             )
-            return await self._executar(session_id, types.Part(function_response=resposta))
+            try:
+                return await self._executar(session_id, types.Part(function_response=resposta))
+            except APIError:
+                # A tool roda antes da resposta do modelo: se já rodou, o resultado está gravado.
+                atual = await self.obter(session_id)
+                novos = atual.events[len(sessao.events) :]
+                if not any(e.author != "user" and e.get_function_responses() for e in novos):
+                    raise
+                return {
+                    "resposta": SEM_MODELO,
+                    "confirmacoes_pendentes": pendentes(atual.events),
+                }
 
     async def _executar(self, session_id: str, parte: types.Part) -> dict:
         textos = []

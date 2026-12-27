@@ -1,6 +1,7 @@
 """Garantia 1: cobrança ou acesso só com a resposta pela rota de confirmações."""
 
 import pytest
+from google.genai.errors import ClientError
 
 from tests.conftest import Sessao, reservas, visitantes
 from tests.modelo_falso import chamar, falar
@@ -110,3 +111,25 @@ def test_duas_chamadas_no_mesmo_turno(api, modelo, ordem):
     ]
     assert sessao.confirmar(segunda["id"])["confirmacoes_pendentes"] == []
     assert len([r for r in reservas(api, "101") if r["data"] == "2030-04-20"]) == 2
+
+
+def sem_cota(_pedido):
+    raise ClientError(429, {"error": {"message": "cota esgotada", "status": "RESOURCE_EXHAUSTED"}})
+
+
+@pytest.mark.parametrize(("confirmado", "total"), [(True, 2), (False, 1)])
+def test_modelo_fora_do_ar_depois_da_tool_nao_vira_erro(api, monkeypatch, confirmado, total):
+    sessao = Sessao(api)
+    id_ = pedir_salao(sessao)
+    monkeypatch.setattr("tests.modelo_falso.decidir", sem_cota)
+    corpo = sessao.confirmar(id_, confirmado)
+    assert corpo["resposta"] and corpo["confirmacoes_pendentes"] == []
+    assert len(reservas(api, "101")) == total
+    assert sessao.responder(id_, True).status_code == 409
+
+
+def test_modelo_fora_do_ar_antes_da_tool_continua_sendo_erro(api, monkeypatch):
+    sessao = Sessao(api)
+    monkeypatch.setattr("tests.modelo_falso.decidir", sem_cota)
+    with pytest.raises(ClientError):
+        sessao.enviar("Reserve o salão de festas para 2030-04-20.")
